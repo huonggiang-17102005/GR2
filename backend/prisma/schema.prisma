@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STAFF
+  KITCHEN
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  WAITING_PAYMENT
+}
+
+enum SessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum OrderStatus {
+  OPEN
+  PAID
+  CANCELLED
+}
+
+enum OrderItemStatus {
+  PENDING
+  COOKING
+  DONE
+  SERVED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  CARD
+}
+
+enum ServiceRequestStatus {
+  PENDING
+  RESOLVED
+}
+
+model Restaurant {
+  id                Int    @id @default(autoincrement())
+  name              String
+  address           String @default("")
+  phone             String @default("")
+  logoUrl           String @default("") @map("logo_url")
+  taxPercent        Float  @default(8) @map("tax_percent")
+  serviceFeePercent Float  @default(0) @map("service_fee_percent")
+
+  @@map("restaurants")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  fullName     String    @map("full_name")
+  username     String    @unique
+  passwordHash String    @map("password_hash")
+  role         UserRole  @default(STAFF)
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  createdOrders     Order[]   @relation("OrderCreatedBy")
+  confirmedPayments Payment[] @relation("PaymentConfirmedBy")
+
+  @@map("users")
+}
+
+model Category {
+  id        Int    @id @default(autoincrement())
+  name      String
+  sortOrder Int    @default(0) @map("sort_order")
+
+  dishes Dish[]
+
+  @@map("categories")
+}
+
+model Dish {
+  id          Int       @id @default(autoincrement())
+  categoryId  Int       @map("category_id")
+  name        String
+  description String    @default("")
+  unit        String    @default("Đĩa")
+  price       Int
+  imageUrl    String    @default("") @map("image_url")
+  spicyLevel  Int       @default(0) @map("spicy_level")
+  allergens   String    @default("")
+  isAvailable Boolean   @default(true) @map("is_available")
+  deletedAt   DateTime? @map("deleted_at")
+
+  category   Category    @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+
+  @@map("dishes")
+}
+
+model Table {
+  id       Int         @id @default(autoincrement())
+  name     String
+  area     String      @default("Tầng 1")
+  capacity Int         @default(4)
+  status   TableStatus @default(AVAILABLE)
+  qrToken  String      @unique @map("qr_token")
+
+  sessions TableSession[]
+
+  @@map("tables")
+}
+
+model TableSession {
+  id         Int           @id @default(autoincrement())
+  tableId    Int           @map("table_id")
+  guestCount Int           @default(2) @map("guest_count")
+  status     SessionStatus @default(OPEN)
+  openedAt   DateTime      @default(now()) @map("opened_at")
+  closedAt   DateTime?     @map("closed_at")
+
+  table           Table            @relation(fields: [tableId], references: [id])
+  orders          Order[]
+  serviceRequests ServiceRequest[]
+
+  @@map("table_sessions")
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  sessionId       Int         @map("session_id")
+  createdByUserId Int?        @map("created_by_user_id")
+  status          OrderStatus @default(OPEN)
+  totalAmount     Int         @default(0) @map("total_amount")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  closedAt        DateTime?   @map("closed_at")
+
+  session       TableSession @relation(fields: [sessionId], references: [id])
+  createdByUser User?        @relation("OrderCreatedBy", fields: [createdByUserId], references: [id])
+  items         OrderItem[]
+  payments      Payment[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int             @id @default(autoincrement())
+  orderId   Int             @map("order_id")
+  dishId    Int             @map("dish_id")
+  roundNo   Int             @default(1) @map("round_no")
+  quantity  Int             @default(1)
+  unitPrice Int             @map("unit_price")
+  note      String          @default("")
+  status    OrderItemStatus @default(PENDING)
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish  Dish  @relation(fields: [dishId], references: [id])
+
+  @@map("order_items")
+}
+
+model Payment {
+  id                Int           @id @default(autoincrement())
+  orderId           Int           @map("order_id")
+  method            PaymentMethod @default(CASH)
+  amount            Int
+  confirmedByUserId Int?          @map("confirmed_by_user_id")
+  paidAt            DateTime      @default(now()) @map("paid_at")
+
+  order           Order @relation(fields: [orderId], references: [id])
+  confirmedByUser User? @relation("PaymentConfirmedBy", fields: [confirmedByUserId], references: [id])
+
+  @@map("payments")
+}
+
+model ServiceRequest {
+  id        Int                  @id @default(autoincrement())
+  sessionId Int                  @map("session_id")
+  type      String
+  note      String               @default("")
+  status    ServiceRequestStatus @default(PENDING)
+  createdAt DateTime             @default(now()) @map("created_at")
+
+  session TableSession @relation(fields: [sessionId], references: [id])
+
+  @@map("service_requests")
+}
