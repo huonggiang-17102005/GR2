@@ -51,7 +51,10 @@ export default function KitchenDisplayPage() {
     socket.on('order:updated', onRefresh);
     socket.on('dish:updated', onDishUpdated);
 
+    const pollTimer = setInterval(fetchQueue, 4000);
+
     return () => {
+      clearInterval(pollTimer);
       socket.off('order:created', onOrderCreated);
       socket.off('item:updated', onRefresh);
       socket.off('order:updated', onRefresh);

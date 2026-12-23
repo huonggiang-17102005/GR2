@@ -119,7 +119,10 @@ export default function CustomerMenuPage() {
     socket.on('order:updated', onUpdate);
     socket.on('dish:updated', onDishUpdate);
 
+    const pollTimer = setInterval(() => refreshSession(session.id), 4000);
+
     return () => {
+      clearInterval(pollTimer);
       socket.off('item:updated', onUpdate);
       socket.off('order:created', onUpdate);
       socket.off('order:updated', onUpdate);

@@ -6,8 +6,9 @@ export function getSocket() {
   if (!socket) {
     const serverUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') || window.location.origin;
     socket = io(serverUrl, {
-      transports: ['websocket', 'polling'],
+      transports: ['polling', 'websocket'],
       autoConnect: true,
+      reconnection: true,
     });
   }
   return socket;

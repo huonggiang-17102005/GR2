@@ -129,6 +129,20 @@ export default function StaffDashboardPage() {
       handleRefresh();
     };
     const handleItemUpdated = (data) => {
+      if (data?.itemId && data?.status) {
+        setTableDetail((prev) => {
+          if (!prev?.order?.items) return prev;
+          return {
+            ...prev,
+            order: {
+              ...prev.order,
+              items: prev.order.items.map((i) =>
+                i.id === data.itemId ? { ...i, status: data.status } : i
+              ),
+            },
+          };
+        });
+      }
       if (data.status === 'DONE') {
         const msg = `Bếp đã làm xong "${data.dishName}" cho ${data.tableName}`;
         showToast(msg);
@@ -154,7 +168,10 @@ export default function StaffDashboardPage() {
     socket.on('table:updated', handleRefresh);
     socket.on('order:updated', handleRefresh);
 
+    const pollTimer = setInterval(handleRefresh, 4000);
+
     return () => {
+      clearInterval(pollTimer);
       socket.off('order:created', handleOrderCreated);
       socket.off('service:created', handleServiceCreated);
       socket.off('service:updated', handleRefresh);
