@@ -44,17 +44,20 @@ export default function KitchenDisplayPage() {
       fetchQueue();
     };
     const onRefresh = () => fetchQueue();
+    const onDishUpdated = () => fetchDishes();
 
     socket.on('order:created', onOrderCreated);
     socket.on('item:updated', onRefresh);
     socket.on('order:updated', onRefresh);
+    socket.on('dish:updated', onDishUpdated);
 
     return () => {
       socket.off('order:created', onOrderCreated);
       socket.off('item:updated', onRefresh);
       socket.off('order:updated', onRefresh);
+      socket.off('dish:updated', onDishUpdated);
     };
-  }, [fetchQueue]);
+  }, [fetchQueue, fetchDishes]);
 
   const updateItemStatus = async (itemId, status) => {
     await api.patch(`/kitchen/items/${itemId}/status`, { status });
@@ -259,27 +262,43 @@ export default function KitchenDisplayPage() {
               {dishes.map((dish) => (
                 <div
                   key={dish.id}
-                  className="p-3.5 rounded-xl bg-stone-900 border border-stone-700 flex items-center justify-between gap-3"
+                  className={`p-3.5 rounded-xl bg-stone-900 border flex items-center justify-between gap-3 transition ${
+                    dish.isAvailable ? 'border-stone-700' : 'border-red-500/40 bg-red-950/20'
+                  }`}
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-sm text-white truncate">{dish.name}</p>
-                    <p className="text-xs text-stone-400">{dish.category?.name}</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className="text-xs text-stone-400">{dish.category?.name}</span>
+                      <span
+                        className={`text-[11px] font-semibold flex items-center gap-1 ${
+                          dish.isAvailable ? 'text-emerald-400' : 'text-red-400'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            dish.isAvailable ? 'bg-emerald-400' : 'bg-red-400'
+                          }`}
+                        />
+                        {dish.isAvailable ? 'Còn hàng' : 'Tạm hết'}
+                      </span>
+                    </div>
                   </div>
                   <button
                     onClick={() => toggleDishAvailability(dish)}
-                    className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 ${
+                    className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition ${
                       dish.isAvailable
-                        ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30'
-                        : 'bg-red-600/20 text-red-300 border border-red-500/40 hover:bg-red-600/30'
+                        ? 'bg-red-600/20 text-red-300 border border-red-500/40 hover:bg-red-600/30'
+                        : 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30'
                     }`}
                   >
                     {dish.isAvailable ? (
                       <>
-                        <Check className="w-3.5 h-3.5" /> Còn hàng
+                        <Ban className="w-3.5 h-3.5" /> Báo hết
                       </>
                     ) : (
                       <>
-                        <Ban className="w-3.5 h-3.5" /> Tạm hết
+                        <Check className="w-3.5 h-3.5" /> Mở bán lại
                       </>
                     )}
                   </button>

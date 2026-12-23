@@ -27,6 +27,15 @@ export default function StaffDashboardPage() {
   const [tableDetail, setTableDetail] = useState(null);
   const [payMethod, setPayMethod] = useState('CASH');
   const [toast, setToast] = useState('');
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('staff_notifications');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [notifOpen, setNotifOpen] = useState(false);
 
   // Quick add dish modal
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -35,8 +44,44 @@ export default function StaffDashboardPage() {
 
   const showToast = (msg) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 3200);
+    setTimeout(() => setToast(''), 4000);
   };
+
+  const pushNotification = useCallback((message, kind = 'info') => {
+    const entry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      message,
+      kind,
+      time: new Date().toISOString(),
+      read: false,
+    };
+    setNotifications((prev) => {
+      const next = [entry, ...prev].slice(0, 50);
+      try {
+        sessionStorage.setItem('staff_notifications', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const markAllRead = () => {
+    setNotifications((prev) => {
+      const next = prev.map((n) => ({ ...n, read: true }));
+      try {
+        sessionStorage.setItem('staff_notifications', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const clearNotifications = () => {
+    setNotifications([]);
+    try {
+      sessionStorage.removeItem('staff_notifications');
+    } catch {}
+  };
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const fetchTablesAndRequests = useCallback(async () => {
     const [tRes, rRes] = await Promise.all([
@@ -71,24 +116,40 @@ export default function StaffDashboardPage() {
     };
 
     const handleOrderCreated = (data) => {
-      showToast(`Order mới từ ${data.tableName} (Lượt #${data.roundNo})`);
+      const msg = `Order mới từ ${data.tableName} (Lượt #${data.roundNo})`;
+      showToast(msg);
+      pushNotification(msg, 'order');
       handleRefresh();
     };
     const handleServiceCreated = (data) => {
-      showToast(`${data.tableName} gọi: ${data.type}`);
+      const msg = `${data.tableName} gọi hỗ trợ: ${data.type}`;
+      showToast(msg);
+      pushNotification(msg, 'service');
       handleRefresh();
     };
     const handleItemUpdated = (data) => {
       if (data.status === 'DONE') {
-        showToast(`Bếp đã làm xong "${data.dishName}" cho ${data.tableName}!`);
+        const msg = `Bếp đã làm xong "${data.dishName}" cho ${data.tableName}`;
+        showToast(msg);
+        pushNotification(msg, 'done');
       }
       handleRefresh();
+    };
+    const handleDishUpdated = (data) => {
+      if (data?.dishName) {
+        const msg = data.isAvailable
+          ? `Bếp đã mở bán lại món "${data.dishName}"`
+          : `Bếp báo tạm hết món "${data.dishName}"`;
+        showToast(data.isAvailable ? msg : `⚠️ ${msg}!`);
+        pushNotification(msg, data.isAvailable ? 'restocked' : 'out_of_stock');
+      }
     };
 
     socket.on('order:created', handleOrderCreated);
     socket.on('service:created', handleServiceCreated);
     socket.on('service:updated', handleRefresh);
     socket.on('item:updated', handleItemUpdated);
+    socket.on('dish:updated', handleDishUpdated);
     socket.on('table:updated', handleRefresh);
     socket.on('order:updated', handleRefresh);
 
@@ -97,10 +158,11 @@ export default function StaffDashboardPage() {
       socket.off('service:created', handleServiceCreated);
       socket.off('service:updated', handleRefresh);
       socket.off('item:updated', handleItemUpdated);
+      socket.off('dish:updated', handleDishUpdated);
       socket.off('table:updated', handleRefresh);
       socket.off('order:updated', handleRefresh);
     };
-  }, [fetchTablesAndRequests, fetchTableDetail, selectedTableId]);
+  }, [fetchTablesAndRequests, fetchTableDetail, selectedTableId, pushNotification]);
 
   const handleOpenTable = async (tableId) => {
     await api.post(`/staff/tables/${tableId}/open`);
@@ -197,6 +259,84 @@ export default function StaffDashboardPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Notification Center Bell */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                const opening = !notifOpen;
+                setNotifOpen(opening);
+                if (opening && unreadCount > 0) markAllRead();
+              }}
+              className="relative p-2 rounded-lg text-stone-600 hover:bg-stone-100 transition"
+              title="Trung tâm thông báo"
+            >
+              <Bell className="w-5 h-5" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+
+            {notifOpen && (
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-stone-200 z-50 overflow-hidden">
+                <div className="px-4 py-3 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
+                  <span className="font-bold text-sm text-stone-900">
+                    Thông báo ({notifications.length})
+                  </span>
+                  <div className="flex items-center gap-3 text-xs">
+                    {notifications.length > 0 && (
+                      <button
+                        onClick={clearNotifications}
+                        className="text-stone-500 hover:text-red-600 font-medium"
+                      >
+                        Xóa hết
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setNotifOpen(false)}
+                      className="text-stone-400 hover:text-stone-700"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="max-h-96 overflow-y-auto divide-y divide-stone-100">
+                  {notifications.length === 0 ? (
+                    <p className="p-6 text-center text-xs text-stone-400">
+                      Chưa có thông báo nào trong ca làm việc.
+                    </p>
+                  ) : (
+                    notifications.map((n) => {
+                      const dotColor =
+                        n.kind === 'out_of_stock'
+                          ? 'bg-red-500'
+                          : n.kind === 'done'
+                          ? 'bg-emerald-500'
+                          : n.kind === 'service'
+                          ? 'bg-amber-500'
+                          : n.kind === 'order'
+                          ? 'bg-brand-600'
+                          : 'bg-blue-500';
+                      return (
+                        <div key={n.id} className="px-4 py-3 flex items-start gap-3 hover:bg-stone-50">
+                          <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${dotColor}`} />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm text-stone-800 leading-snug">{n.message}</p>
+                            <p className="text-[11px] text-stone-400 mt-0.5">
+                              {formatTime(n.time)}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
           {user?.role === 'ADMIN' && (
             <Link
               to="/admin"

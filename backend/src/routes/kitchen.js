@@ -119,7 +119,11 @@ router.patch('/dishes/:dishId/availability', async (req, res, next) => {
       where: { id: dishId },
       data: { isAvailable },
     });
-    emitEvent('dish:updated', { dishId: dish.id, isAvailable: dish.isAvailable });
+    emitEvent('dish:updated', {
+      dishId: dish.id,
+      dishName: dish.name,
+      isAvailable: dish.isAvailable,
+    });
     res.json(dish);
   } catch (err) {
     next(err);
