@@ -52,7 +52,6 @@ export default function AdminStaffPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-stone-900">Quản lý Nhân viên & Phân quyền</h1>
-        <p className="text-sm text-stone-500">Cấp tài khoản và quản lý quyền truy cập nội bộ</p>
       </div>
 
       <form

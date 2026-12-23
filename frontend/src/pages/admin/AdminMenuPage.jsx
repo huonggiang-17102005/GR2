@@ -128,7 +128,6 @@ export default function AdminMenuPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-stone-900">Quản lý Thực đơn & Danh mục</h1>
-          <p className="text-sm text-stone-500">Thêm, sửa, ẩn món ăn và bật/tắt trạng thái còn hàng</p>
         </div>
         <button
           onClick={openCreateDish}

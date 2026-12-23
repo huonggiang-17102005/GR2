@@ -15,7 +15,6 @@ export default function AdminOrdersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-stone-900">Danh sách Đơn hàng</h1>
-          <p className="text-sm text-stone-500">Tra cứu các hóa đơn đang mở và đã thanh toán</p>
         </div>
         <div className="flex gap-2">
           {[

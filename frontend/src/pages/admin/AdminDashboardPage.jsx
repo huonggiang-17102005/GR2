@@ -58,7 +58,6 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-stone-900">Tổng quan doanh thu</h1>
-        <p className="text-sm text-stone-500">Thống kê hoạt động quán 7 ngày gần nhất</p>
       </div>
 
       {/* KPI Cards */}
