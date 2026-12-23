@@ -22,6 +22,7 @@ export default function StaffDashboardPage() {
   const navigate = useNavigate();
 
   const [tables, setTables] = useState([]);
+  const [selectedArea, setSelectedArea] = useState('ALL');
   const [requests, setRequests] = useState([]);
   const [selectedTableId, setSelectedTableId] = useState(null);
   const [tableDetail, setTableDetail] = useState(null);
@@ -398,8 +399,14 @@ export default function StaffDashboardPage() {
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 max-w-7xl w-full mx-auto">
         {/* Tables Grid */}
         <div className="lg:col-span-7">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-bold text-stone-900">Danh sách bàn ({tables.length})</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="font-bold text-stone-900">
+              Danh sách bàn (
+              {selectedArea === 'ALL'
+                ? tables.length
+                : tables.filter((t) => t.area === selectedArea).length}
+              )
+            </h2>
             <div className="flex items-center gap-3 text-xs text-stone-600">
               <span className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Trống
@@ -413,8 +420,30 @@ export default function StaffDashboardPage() {
             </div>
           </div>
 
+          {/* Area / Floor Filter */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            {['ALL', ...Array.from(new Set(tables.map((t) => t.area).filter(Boolean)))].map(
+              (area) => (
+                <button
+                  key={area}
+                  onClick={() => setSelectedArea(area)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                    selectedArea === area
+                      ? 'bg-stone-900 text-white'
+                      : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100'
+                  }`}
+                >
+                  {area === 'ALL' ? 'Tất cả khu vực' : area}
+                </button>
+              )
+            )}
+          </div>
+
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-            {tables.map((t) => {
+            {(selectedArea === 'ALL'
+              ? tables
+              : tables.filter((t) => t.area === selectedArea)
+            ).map((t) => {
               const meta = TABLE_STATUS_META[t.status] || TABLE_STATUS_META.AVAILABLE;
               const isSelected = selectedTableId === t.id;
               return (
