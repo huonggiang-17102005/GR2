@@ -247,7 +247,7 @@ export default function StaffDashboardPage() {
       )}
 
       {/* Header */}
-      <header className="bg-white border-b border-stone-200 px-6 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-white border-b border-stone-200 px-6 py-3 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
             <Flame className="w-5 h-5" />

@@ -108,7 +108,7 @@ export default function KitchenDisplayPage() {
       )}
 
       {/* Header */}
-      <header className="bg-stone-950 border-b border-stone-800 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 bg-stone-950 border-b border-stone-800 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-md">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500 text-stone-950 flex items-center justify-center">
             <ChefHat className="w-6 h-6" />

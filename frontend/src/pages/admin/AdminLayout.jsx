@@ -25,9 +25,9 @@ export default function AdminLayout() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-stone-100 flex">
+    <div className="h-screen overflow-hidden bg-stone-100 flex">
       {/* Sidebar */}
-      <aside className="w-64 bg-stone-900 text-stone-200 flex flex-col shrink-0">
+      <aside className="w-64 h-screen bg-stone-900 text-stone-200 flex flex-col shrink-0 overflow-y-auto">
         <div className="p-5 border-b border-stone-800 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
             <Flame className="w-5 h-5" />
