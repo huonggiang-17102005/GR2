@@ -60,16 +60,22 @@ export default function KitchenDisplayPage() {
   }, [fetchQueue, fetchDishes]);
 
   const updateItemStatus = async (itemId, status) => {
+    // Optimistic UI: cập nhật tức thì khi bếp bấm Đã xong
+    setQueue((prev) => prev.map((i) => (i.id === itemId ? { ...i, status } : i)));
     await api.patch(`/kitchen/items/${itemId}/status`, { status });
     fetchQueue();
   };
 
   const toggleDishAvailability = async (dish) => {
+    const nextAvailable = !dish.isAvailable;
+    setDishes((prev) =>
+      prev.map((d) => (d.id === dish.id ? { ...d, isAvailable: nextAvailable } : d))
+    );
     await api.patch(`/kitchen/dishes/${dish.id}/availability`, {
-      isAvailable: !dish.isAvailable,
+      isAvailable: nextAvailable,
     });
     showToast(
-      !dish.isAvailable
+      nextAvailable
         ? `Đã mở lại món "${dish.name}"`
         : `Đã báo tạm hết món "${dish.name}" trên thực đơn khách`
     );
@@ -96,8 +102,8 @@ export default function KitchenDisplayPage() {
     return Array.from(map.values());
   }, [queue]);
 
-  const pendingCount = queue.filter((i) => i.status === 'PENDING').length;
-  const cookingCount = queue.filter((i) => i.status === 'COOKING').length;
+  const todoCount = queue.filter((i) => i.status === 'PENDING' || i.status === 'COOKING').length;
+  const doneCount = queue.filter((i) => i.status === 'DONE').length;
 
   return (
     <div className="min-h-screen bg-stone-900 text-stone-100 flex flex-col">
@@ -116,8 +122,8 @@ export default function KitchenDisplayPage() {
           <div>
             <h1 className="font-bold text-lg text-white">Màn hình Bếp (KDS)</h1>
             <p className="text-xs text-stone-400">
-              Chờ làm: <strong className="text-amber-400">{pendingCount}</strong> • Đang chế biến:{' '}
-              <strong className="text-blue-400">{cookingCount}</strong>
+              Cần làm: <strong className="text-amber-400">{todoCount}</strong> • Chờ NV bê ra:{' '}
+              <strong className="text-emerald-400">{doneCount}</strong>
             </p>
           </div>
         </div>
@@ -223,25 +229,17 @@ export default function KitchenDisplayPage() {
                           </div>
 
                           <div className="shrink-0">
-                            {item.status === 'PENDING' && (
-                              <button
-                                onClick={() => updateItemStatus(item.id, 'COOKING')}
-                                className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1"
-                              >
-                                <Flame className="w-3.5 h-3.5" /> Nhận làm
-                              </button>
-                            )}
-                            {item.status === 'COOKING' && (
+                            {(item.status === 'PENDING' || item.status === 'COOKING') && (
                               <button
                                 onClick={() => updateItemStatus(item.id, 'DONE')}
-                                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1"
+                                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 transition"
                               >
                                 <Check className="w-3.5 h-3.5" /> Đã xong
                               </button>
                             )}
                             {item.status === 'DONE' && (
                               <span className="text-xs text-emerald-400 font-semibold">
-                                Chờ NV ra món
+                                Chờ NV bê ra
                               </span>
                             )}
                           </div>

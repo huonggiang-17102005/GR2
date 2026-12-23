@@ -184,6 +184,17 @@ export default function StaffDashboardPage() {
   };
 
   const handleItemStatus = async (itemId, status) => {
+    // Optimistic UI: cập nhật ngay trên màn hình không phải chờ vòng mạng
+    setTableDetail((prev) => {
+      if (!prev?.order?.items) return prev;
+      return {
+        ...prev,
+        order: {
+          ...prev.order,
+          items: prev.order.items.map((i) => (i.id === itemId ? { ...i, status } : i)),
+        },
+      };
+    });
     await api.patch(`/staff/order-items/${itemId}/status`, { status });
     fetchTablesAndRequests();
     if (selectedTableId) fetchTableDetail(selectedTableId);
