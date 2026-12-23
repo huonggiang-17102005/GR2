@@ -6,16 +6,16 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('auth_user');
+      const saved = sessionStorage.getItem('auth_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
   });
-  const [loading, setLoading] = useState(() => !localStorage.getItem('auth_user'));
+  const [loading, setLoading] = useState(() => !sessionStorage.getItem('auth_user'));
 
   useEffect(() => {
-    const token = localStorage.getItem('auth_token');
+    const token = sessionStorage.getItem('auth_token');
     if (!token) {
       setLoading(false);
       return;
@@ -24,12 +24,12 @@ export function AuthProvider({ children }) {
       .get('/auth/me')
       .then((res) => {
         setUser(res.data.user);
-        localStorage.setItem('auth_user', JSON.stringify(res.data.user));
+        sessionStorage.setItem('auth_user', JSON.stringify(res.data.user));
       })
       .catch((err) => {
         if (err.response?.status === 401) {
-          localStorage.removeItem('auth_token');
-          localStorage.removeItem('auth_user');
+          sessionStorage.removeItem('auth_token');
+          sessionStorage.removeItem('auth_user');
           setUser(null);
         }
       })
@@ -38,15 +38,15 @@ export function AuthProvider({ children }) {
 
   const login = async (username, password) => {
     const res = await api.post('/auth/login', { username, password });
-    localStorage.setItem('auth_token', res.data.token);
-    localStorage.setItem('auth_user', JSON.stringify(res.data.user));
+    sessionStorage.setItem('auth_token', res.data.token);
+    sessionStorage.setItem('auth_user', JSON.stringify(res.data.user));
     setUser(res.data.user);
     return res.data.user;
   };
 
   const logout = () => {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
+    sessionStorage.removeItem('auth_token');
+    sessionStorage.removeItem('auth_user');
     setUser(null);
   };
 
