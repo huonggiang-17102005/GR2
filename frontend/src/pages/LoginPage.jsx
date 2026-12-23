@@ -33,12 +33,6 @@ export default function LoginPage() {
     }
   };
 
-  const quickFill = (u) => {
-    setUsername(u);
-    setPassword('123456');
-    setError('');
-  };
-
   return (
     <div className="min-h-screen bg-stone-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-stone-200 p-8">
@@ -75,7 +69,7 @@ export default function LoginPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
-                placeholder="admin / staff / kitchen"
+                placeholder="Nhập tên đăng nhập"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm"
               />
             </div>
@@ -104,33 +98,6 @@ export default function LoginPage() {
             {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </button>
         </form>
-
-        <div className="mt-6 pt-5 border-t border-stone-100">
-          <p className="text-xs text-stone-500 mb-2">Điền nhanh tài khoản demo (MK: 123456):</p>
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => quickFill('staff')}
-              className="py-1.5 px-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-700"
-            >
-              Phục vụ
-            </button>
-            <button
-              type="button"
-              onClick={() => quickFill('kitchen')}
-              className="py-1.5 px-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-700"
-            >
-              Bếp
-            </button>
-            <button
-              type="button"
-              onClick={() => quickFill('admin')}
-              className="py-1.5 px-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium text-stone-700"
-            >
-              Admin
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
