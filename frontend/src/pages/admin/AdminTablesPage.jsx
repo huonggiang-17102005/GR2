@@ -50,9 +50,6 @@ export default function AdminTablesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-stone-900">Quản lý Bàn & Mã QR</h1>
-        <p className="text-sm text-stone-500">
-          Sinh mã QR riêng theo từng bàn để in dán trực tiếp cho khách quét gọi món
-        </p>
       </div>
 
       {/* Add Table Form */}
