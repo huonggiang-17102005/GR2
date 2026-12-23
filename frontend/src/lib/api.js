@@ -4,7 +4,7 @@ const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 const api = axios.create({
   baseURL: API_ORIGIN ? `${API_ORIGIN}/api` : '/api',
-  timeout: 15000,
+  timeout: 45000,
 });
 
 api.interceptors.request.use((config) => {

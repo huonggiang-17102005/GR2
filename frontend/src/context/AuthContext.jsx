@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !localStorage.getItem('auth_user'));
 
   useEffect(() => {
     const token = localStorage.getItem('auth_token');
@@ -26,10 +26,12 @@ export function AuthProvider({ children }) {
         setUser(res.data.user);
         localStorage.setItem('auth_user', JSON.stringify(res.data.user));
       })
-      .catch(() => {
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_user');
-        setUser(null);
+      .catch((err) => {
+        if (err.response?.status === 401) {
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('auth_user');
+          setUser(null);
+        }
       })
       .finally(() => setLoading(false));
   }, []);
